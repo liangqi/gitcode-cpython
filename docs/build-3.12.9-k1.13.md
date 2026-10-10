@@ -114,7 +114,26 @@ MAKEFLAGS="-j1" ./python.exe -m test -j1 --timeout=120 \
 sys.platform='ohos'、全依赖模块 import、openpty、os.popen/os.system 原生、
 os.fork + multiprocessing 默认 fork、mp SyncManager（0113 AF_INET 回退生效）、IPv6。
 
-## 相对 k1.12 组合恢复的能力
+## 制品自包含（发行要求）
+
+对接 ophcd distro 规范（制品装到纯净机器零外部依赖）：
+
+1. **libffi.so.8 / libgdbm.so.6 拷入制品 `lib/`**（hnp/conan 的动态库，纯净机器没有；
+   libz 由系统 `/system/lib64/platformsdk/libz.so` 提供，无需打包）
+2. **`_ctypes` / `_gdbm` / `readline` 三模块带 RUNPATH `$ORIGIN/../../`**
+   （lib-dynload → 制品 lib/；Kernel 1.13.0 实测 `$ORIGIN` 有效）。
+   make 传参 `$` 会被吃掉，需手工 clang 重链：
+   `clang -shared -fuse-ld=bfd -Wl,-rpath,'$ORIGIN/../../' <objs> -l... -o Modules/xxx.so`
+3. **readline NEEDED libpython3.12.so**——python.exe 静态链时不解析，
+   RUNPATH 同样解决
+4. **ensurepip 安装 pip**（make install 若在 compileall 段中断会漏装；
+   `python3.12 -m ensurepip` + pip 脚本 shebang 改 `#!/usr/bin/env python3`）
+5. HMDFS 上覆盖已存在文件报 EPERM——先 `rm` 再 `cp`
+
+打包：`sh scripts/make_dist.sh <install-tree> 3.12.9 3.12.9@k1.13 <out>`
+（自动清 pyc、装 pip、修 shebang、生成 tar.gz + sha256 + build-meta.json）
+
+
 
 PTY 完整（openpty/ptmx + 属性函数）、os.system/os.popen 原生实现
 （compat 层 0014/0015/0117 整体移除）、os.fork + mp fork 默认（0016 移除）、
