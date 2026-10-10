@@ -45,3 +45,4 @@
 0053-Lib_test_test_stat.py.patch|requires=umask_mktemp_write|reason=HMDFS权限位归一化
 0051-Lib_test_test_signal.py.patch|requires=never|reason=signal语义平台差异,测试挂死(150s超时实测),整模块skip仍正确
 0017-Lib-multiprocessing-util.py-OHOS-abstract-sockets.patch|requires=af_unix_bind|reason=功能启用型:abstract可用而文件路径不可用,启用后mp走abstract
+0123-Lib-ssl.py-OHOS-system-ca-path.patch|requires=never|reason=CA路径为OHOS系统布局差异(conan openssl静态链接烙入构建机绝对路径),pip https必备
