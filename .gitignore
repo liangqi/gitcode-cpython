@@ -1,0 +1,10 @@
+# 构建产物与临时文件不入库
+*.o
+*.so
+*.exe
+python-build/
+build/
+install*/
+*.log
+__pycache__/
+probe_kernels

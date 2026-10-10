@@ -1,0 +1,40 @@
+# HarmonyOS 内核能力矩阵（探针实证数据）
+# 格式与 scripts/bootstrap/probe.sh 输出一致：key status detail
+# status: ok=可用 | fail=受限(返回errno) | killed=强杀(SIGSYS)
+#
+# 用途：跨内核版本对照。新内核发布 → 跑 probe.sh → 增加一列 →
+#       结合 patch-metadata.txt 跑 trim_suggest.sh 得裁剪候选。
+#
+# ── Kernel 1.13.0（2026-10-10 实测，HarmonyOS 7.0.0.107 API26）──────────
+# key                     status   备注
+mkfifo                   fail     EPERM（内核限制，HMDFS 下）
+hardlink                 fail     EPERM（HMDFS 不支持 os.link）
+symlink                  ok       同目录与覆盖均正常
+symlink_crossdev         ok       $HOME→/system、/data、/proc 均可
+af_unix_bind             fail     EPERM（文件路径 UDS，SELinux/HMAC）
+af_unix_abstract         ok       abstract namespace 可用
+openpty                  ok       PTY 完整可用
+ptmx_open                ok       /dev/ptmx 可访问
+chown_self               ok       含 lchown、chown(0,0) 调用不阻断
+getgroups                ok       含 getgrouplist
+sendfile_1m              ok       1MB 数据完整
+udp_lite                 fail     EACCES（UDP-LITE 协议族被策略禁）
+af_inet6                 ok       IPv6 完整（3.12.9@k1.12 曾 --disable-ipv6）
+clock_settime            killed   SIGSYS(31) 直接杀进程（子进程隔离实测）
+setreuid                 killed   SIGSYS(31)，含 setregid 同类
+sched_setscheduler       ok       含 sched_getscheduler
+fcntl_lockf64            ok       64-bit 偏移锁正常
+posix_fallocate          fail     rc=13 EACCES（HMDFS）
+locale_c_utf8            ok       仅 C/POSIX/C.UTF-8/en_US/zh_CN；fr_CA/de_DE/ja_JP 不可用
+umask_mktemp_write       fail     umask077 目录不可写（HMDFS 权限模型，chmod 归一化 0o755→0o770）
+#
+# ── Kernel 1.12.0（来源：build_in_harmonyos archives/p/python/3.12.9.1/manifest.yaml）
+# 相对 1.11.0 解禁：/proc/self/fd、vfork、mmap 全场景、IPv6、posix_spawn(file_actions)、poll、fcntl
+# 相对 1.13.0 仍受限（1.13 探针中 ok 的项在此为受限）：openpty、ptmx、fork+exec 完整语义、
+#   sendfile、chown/getgroups、readlink_dir_fd、sched_set*、fcntl 64bit、AF_UNIX abstract、
+#   跨设备 symlink
+# 仍受限（与 1.13 相同）：mkfifo、hardlink、af_unix_bind、udp_lite、clock_settime SIGSYS、
+#   setreuid SIGSYS、部分 locale、HMDFS 权限模型
+#
+# ── Kernel 1.11.0（来源：同上 improvements_from_1_11_0 反推）
+# 在 1.12 基础上额外受限：/proc/self/fd、vfork、mmap 部分、IPv6、posix_spawn、poll、fcntl

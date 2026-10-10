@@ -1,0 +1,110 @@
+# Python 3.12.9 @ Kernel 1.13.0 — 构建与验证档案
+# 日期: 2026-10-10 | 状态: built + verified
+# 对应 series: series/3.12.9@k1.13.series（80 补丁）
+
+combo: 3.12.9@k1.13
+source:
+  tarball: Python-3.12.9.tgz
+  sha256: 45313e4c5f0e8acdec9580161d565cf5fea578e3eabf25df7cc6355bf4afa1ee
+  patches: 80（自 3.12.9@k1.12 的 100 个裁剪：去除 20 + 变体 6）
+
+toolchain:
+  cc: clang 15.0.4 (HNP /data/service/hnp/bin)
+  linker: ld.bfd (-fuse-ld=bfd)
+  sign: binary-sign-tool + llvm-objcopy
+
+dependencies:
+  conan_ohpcd:   # 预编译包，conan download 拉取
+    - openssl/1.1.1w      # 静态
+    - sqlite3/3.49.1      # 静态（注意: fts4 未启用 → test_sqlite3 失败）
+    - readline/8.3        # 静态（其 pkg-config 依赖声明指向不存在的 ncurses/6.6.Z）
+    - ncurses/6.6         # 静态宽字符版 libncursesw
+    - gdbm/1.24           # 动态（运行时需 LD_LIBRARY_PATH）
+  hnp_prebuilt:
+    - gettext 0.26  (/data/service/hnp/gettext.org/gettext_0.26)   # libintl.a
+    - xz 5.8.2      (/data/service/hnp/xz.org/xz_v5.8.2)
+    - libffi 3.4.4  (/data/service/hnp/libffi.org/libffi_3.4.4)    # 动态
+    - bzip2 1.0.8   (/data/service/hnp/bzip2.org/bzip2_1.0.8)
+  sysroot:
+    - zlib (SDK sysroot 自带 libz.so + zlib.h)
+
+configure:
+  env_critical:
+    MACHDEP: ohos
+    # ⚠️ 核心坑：cross_compiling=yes 分支下 --host=*-*-linux-ohos 匹配
+    #    `*-*-linux*` → ac_sys_system=Linux → MACHDEP=linux → sys.platform='linux'
+    #    → 所有 ohos skip/回退（0113 AF_INET 回退、mkfifo skip 等）全部失效。
+    #    环境变量显式预设 MACHDEP（configure 仅在为空时计算）。
+  args: >-
+    --prefix=<install> --enable-shared
+    --build=aarch64-unknown-linux-ohos --host=aarch64-unknown-linux-ohos
+    --with-build-python=python3 --with-openssl=<deps>/openssl
+    ac_cv_file__dev_ptmx=yes
+    # ⚠️ 不带 --disable-ipv6（k1.12 起 IPv6 完整可用，探针 af_inet6=ok）
+  pre_sed:
+    - 's/cross_compiling=no/cross_compiling=yes/g'  # 未签名 conftest 不可执行
+  pre_inject:
+    - Modules/socketmodule.c 头部注入 CAN_RAW_FD_FRAMES/CAN_RAW_JOIN_FILTERS
+      fallback 定义（OHOS llvm/sysroot 缺这两个宏）
+
+makefile_fixups:   # config.status 后统一执行（见 python-build/post_config_fix.sh）
+  # ⚠️ MACHDEP=ohos 会激活 0003 补丁的 ohos 分支，以下 3 个变量被改坏，需修回：
+  LDSHARED: 'clang -shared $(PY_LDFLAGS)'
+  #    0003 的 ohos 分支把 LDSHARED 改成裸 ld → libc/emutls 符号全部未定义
+  BLDSHARED: 'clang -shared $(PY_CORE_LDFLAGS) $(LIBS)'
+  #    $(LIBS) 必须带上：libpython3.12.so 要静态链入 -lintl，
+  #    否则扩展模块的 libintl_* UND 符号解析失败
+  LINKFORSHARED: '-Xlinker -export-dynamic'
+  #    0003 的 ohos 分支置空 → python.exe 静态链 libpython 时主程序不导出符号
+  MODULE_READLINE_LDFLAGS: '-L<readline>/lib -L<ncurses>/lib -lreadline -lncursesw'
+  #    configure 生成的值是 -L//lib（readline.pc 依赖声明指向不存在的
+  #    ncurses/6.6.Z，pkg-config 变量解析为空）且缺 -lncursesw（tgoto 符号）
+  checksharedmods: 清空目标（.so 未签名前 import 检查必失败）
+  config_status_sed:
+    - 's|umask 077 && mktemp -d|mktemp -d|g'        # HMDFS C5：umask077 目录不可写
+    - 's|(umask 077 && mkdir "$tmp")|(mkdir "$tmp")|g'
+  make_env:
+    TMPDIR: '$HOME/tmp'      # /tmp 只读 (E002)
+    PYTHONDONTWRITEBYTECODE: '1'
+
+elf_signing:
+  scope: [python.exe, libpython3.12.so*, build/**/*.so]
+  method: copy → llvm-objcopy --remove-section .codesign → binary-sign-tool sign -selfSign 1 → replace
+  note: make install 会经 makesetup 重新生成 Makefile 并可能重链产物 → 安装树需重新签名
+
+test_results:
+  command: >-
+    LD_LIBRARY_PATH=<src>:<gdbm>/lib:<libffi>/lib ./python.exe -m test -j1
+    --timeout=120 --ignore=smtpnet --ignore=test__xxsubinterpreters --ignore=test_interpreters
+  ok: 414
+  failed: 21
+  skipped: 46
+  duration: 16min40s
+  baseline_compare:
+    k1.12_3.12.9.1: {ok: 417, failed: 13}
+    blind_trim_first_run: {ok: 408, failed: 43}   # MACHDEP=linux 导致 skip 失效
+  remaining_21_failures:
+    historical_11: [test_compileall, test_fcntl, test_import, test_pathlib,
+                    test_posix, test_shutil, test_socket, test_strptime,
+                    test_tarfile, test_time, test_os]
+    new_after_recovery_10:
+      - test_termios            # tcdrain/tcflow/tcflush/tcsendbreak 流控 4 函数平台不支持（tcgetattr/setattr/winsize 通过）
+      - test_multiprocessing_fork.test_misc/processes     # UDS 文件路径 bind EPERM 子场景
+      - test_asyncio.test_events                      # PTY 事件循环细节
+      - test_multiprocessing_main_handling            # fork 路径细节
+      - test_embed / test_peg_generator / test_capi / test_tools   # 构建树环境
+      - test_sqlite3            # conan sqlite3 未启 fts4
+smoke_verified:      # 冒烟全过（2026-10-10）
+  - sys.platform == 'ohos'
+  - 全依赖模块 import（_ssl/_sqlite3/_ctypes/curses/readline/_gdbm/_bz2/_lzma）
+  - openpty / os.popen / os.system 原生实现
+  - os.fork + multiprocessing 默认 fork（历史为 spawn）
+  - mp SyncManager（0113 AF_INET 回退生效）
+  - IPv6 socket
+recovered_vs_k1.12:  # 相对 3.12.9@k1.12 恢复的能力
+  - PTY 完整（openpty/ptmx，含属性函数）
+  - os.system/os.popen 原生（compat 层 0014/0015/0117 整体移除）
+  - os.fork + multiprocessing fork 默认（0016 移除）
+  - sendfile / fcntl 64-bit / getgroups / chown / getgrouplist / sched_set*
+  - 跨设备 symlink / 路径尾斜杠语义
+  - IPv6（去掉 --disable-ipv6）
