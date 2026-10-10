@@ -11,7 +11,7 @@ REPORT="$1"
 SERIES="$2"
 SELF_DIR=$(dirname "$0")
 REPO_ROOT=$(cd "$SELF_DIR/../.." && pwd)
-META="$REPO_ROOT/knowledge/patch-metadata.txt"
+META="$REPO_ROOT/patch-metadata.txt"
 
 [ -f "$REPORT" ] || { echo "❌ 探针报告不存在: $REPORT（先跑 scripts/bootstrap/probe.sh）"; exit 1; }
 [ -f "$SERIES" ] || { echo "❌ series 不存在: $SERIES"; exit 1; }
