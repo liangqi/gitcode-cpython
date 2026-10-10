@@ -1,0 +1,13 @@
+--- Python-3.12.9.orig/Lib/sysconfig.py	2025-02-04 22:38:38.000000000 +0800
++++ Python-3.12.9/Lib/sysconfig.py	2026-03-27 11:41:10.288162657 +0800
+@@ -803,6 +803,10 @@
+         # i386, etc.
+         # XXX what about Alpha, SPARC, etc?
+         return  f"{osname}-{machine}"
++    elif osname[:9] == "harmonyos" or osname[:4] == "ohos":
++        # HarmonyOS/OpenHarmony: similar to Linux, release contains spaces
++        # which breaks build directory paths, so we skip it
++        return "ohos-%s" % (machine,)
+     elif osname[:5] == "sunos":
+         if release[0] >= "5":           # SunOS 5 == Solaris 2
+             osname = "solaris"
