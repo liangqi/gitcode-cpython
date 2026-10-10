@@ -5,12 +5,15 @@ CPython 在 HarmonyOS PC（aarch64 / musl / Clang）上的适配补丁社区仓�
 「Python 版本 × 系统内核版本」二维组合。
 
 ```
-patches/                  # 补丁唯一存储，按域分类（目录即域）
-  platform/               #   平台识别与构建系统（config.guess/MACHDEP/Makefile...）
-  compat/                 #   平台兼容层（_harmonyos_compat 等，k1.13 已移除）
-  hmdfs/                  #   HMDFS 文件系统限制（symlink/hardlink/fallocate）
-  syscall/                #   SELinux/seccomp 内核限制（UDS/SIGSYS skip）
-  tests/                  #   上游测试适配（skip/修复）
+patches/                  # 补丁库：版本优先，两层结构（版本 → 域）
+  3.12.9/                 #   每个 python 版本一个子树，自洽独立
+    platform/             #     平台识别与构建系统（config.guess/MACHDEP/Makefile...）
+    compat/               #     平台兼容层（_harmonyos_compat 等，k1.13 已移除）
+    hmdfs/                #     HMDFS 文件系统限制（symlink/hardlink/fallocate）
+    syscall/              #     SELinux/seccomp 内核限制（UDS/SIGSYS skip）
+    tests/                #     上游测试适配（skip/修复）
+    # 同版本不同内核组合的裁剪变体: 文件名加 @k1.13 等后缀，与原版共存
+    # （3.9 与 3.12 的补丁无文件级复用——构建系统不同，故按版本独立存放）
 series/                   # ★ 组合 = 有序补丁清单（一个组合一个文件）
   3.12.9@k1.12.series     #   100 补丁（历史，迁移自 build_in_harmonyos）
   3.12.9@k1.13.series     #   80 补丁（2026-10-10 探针实证裁剪）
