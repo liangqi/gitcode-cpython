@@ -7,14 +7,16 @@
 #   - 附带 build-meta.json（source_trace/build_trace，供 distro 配方引用）
 #
 # 用法:
-#   sh scripts/make_dist.sh <install-tree> <version> <series名> [输出目录]
+#   sh scripts/make_dist.sh <install-tree> <version> <series名> [输出目录] [内核代际]
 #   例: sh scripts/make_dist.sh ~/python-build/install-final 3.12.9 3.12.9@k1.13 ~/dist-out
 #
 # 零 python 依赖（打包阶段仍遵循仓库自举原则；sha256sum/tar 系统自带）
 set -eu
 
-TREE="$1"; VER="$2"; SERIES="$3"; OUT="${4:-./dist}"
+TREE="$1"; VER="$2"; SERIES="$3"; OUT="${4:-./dist}"; KVER="${5:-}"
 NAME=python; ARCH=aarch64
+# 文件名保持规范原名；KVER（完整 X.Y.Z，如 1.13.0）仅记录进 build-meta，
+# 发布时由 publish.py --kernel 决定制品仓的顶级系统版本路径
 DIRNAME="$NAME-$VER-ohos-$ARCH"
 FILE="$DIRNAME.tar.gz"
 REPO_ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -68,6 +70,7 @@ cat > "$OUT/build-meta.json" <<EOF
   "size": $SIZE,
   "built_at": "$DATE",
   "series": "$SERIES",
+  "kernel": "${KVER:-all}",
   "source_trace": {
     "upstream": "https://www.python.org/ftp/python/$VER/Python-$VER.tgz",
     "upstream_sha256": "$UPSTREAM_SHA",
