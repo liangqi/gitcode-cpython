@@ -11,20 +11,23 @@
 | tarball | `Python-3.15.0.tgz`（43.7MB） |
 | sha256 | `438596cac081036d3c1d532ab7e733…`（完整值见 distro 配方） |
 
-## 重大利好：上游已吸收大量 OHOS 适配
+## 上游支持状态（2026-10-12 实证核验）
 
-3.15 主线已包含（社区贡献进上游）：
-- `configure` 的 `harmonyos*) MACHDEP="ohos"` 分支 → **0003 核心部分可废弃**
-- `posixpath.defpath` 含 `/system/bin` → **0012 可废弃**
-- `multiprocessing.util` abstract sockets 含 `"ohos", "harmonyos"` → **0017 可废弃**
-- native configure 零 ac_cv 一次通过（MACHDEP=ohos / LDLIBRARY=.so 自动）
+**CPython 3.15.0 上游无任何 OHOS 适配**：原版 tarball 中
+`ohos|harmonyos` 全仓零匹配（configure.ac / Lib/posixpath.py /
+Lib/multiprocessing/util.py 均无），PEP 11 平台列表亦未注册 OHOS。
+
+> ⚠️ 更正记录：本文档早期版本曾表述"上游已吸收大量 OHOS 适配"，系在
+> 已打补丁的构建树上 grep 造成的误判（0003/0012/0017 为本仓补丁产物）。
+> 验证上游支持的正确姿势：对**原版 tarball** grep，而非构建树。
+
+native configure 一次通过是因为本仓 0001/0002/0003 补丁先行生效——
+OHOS 平台适配的**唯一事实源仍是本仓补丁集**。
 
 ## 补丁状态（58 直迁 + 6 适配 + 暂缓）
 
 适配 6 个：0002 config.sub（新版格式）/ 0011 sysconfig / 0013 subprocess /
 0123 ssl CA / 0124 _ctypes 预检 / 0002 系列 Makefile 修复仍走构建流程
-
-可废弃候选（待下个 series 整理时清理）：0003 / 0012 / 0017
 
 ## 构建坑位（3.14 全套沿用 + 增量）
 
