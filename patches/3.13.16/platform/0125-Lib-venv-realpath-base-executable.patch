@@ -1,0 +1,33 @@
+--- a/Lib/venv/__init__.py
++++ b/Lib/venv/__init__.py
+@@ -156,6 +156,12 @@
+         context.prompt = '(%s) ' % prompt
+         create_if_needed(env_dir)
+         executable = sys._base_executable
++        # Resolve symlink chains (e.g. PATH integration links like
++        # ~/usr/local/bin/python3 -> <install>/bin/python3.12).  Without
++        # this, pyvenv.cfg "home" and the venv interpreter symlink point
++        # at the intermediate link directory, and the venv interpreter
++        # cannot locate the stdlib (falls back to the build-time prefix).
++        executable = os.path.realpath(executable)
+         if not executable:  # see gh-96861
+             raise ValueError('Unable to determine path to the running '
+                              'Python interpreter. Provide an explicit path or '
+@@ -178,7 +184,16 @@
+             (sys.platform != 'darwin')):
+             link_path = os.path.join(env_dir, 'lib64')
+             if not os.path.exists(link_path):   # Issue #21643
+-                os.symlink('lib', link_path)
++                try:
++                    os.symlink('lib', link_path)
++                except OSError:
++                    # HarmonyOS: HMDFS does not support symlinks (SELinux + Hmmac).
++                    # Fall back to creating lib64 as a real directory.
++                    # This works because Python's sysconfig.get_path() uses
++                    # sys.prefix (dynamic) rather than the static LIBDIR, so
++                    # pip/ensurepip install to lib/pythonX.Y/site-packages
++                    # regardless of whether lib64 is a symlink or directory.
++                    os.makedirs(link_path, exist_ok=True)
+         context.bin_path = binpath
+         context.bin_name = os.path.relpath(binpath, env_dir)
+         context.env_exe = os.path.join(binpath, exename)
