@@ -1,0 +1,22 @@
+--- a/Lib/test/test_os.py
++++ b/Lib/test/test_os.py
+@@ -1502,8 +1502,8 @@
+     @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+     @unittest.skipIf(sys.platform == "vxworks",
+                     "fifo requires special path on VxWorks")
+-                     'mkfifo(2) not permitted on HMDFS (EPERM)')
+     @unittest.skipIf(sys.platform == 'ohos',
++                     'mkfifo(2) not permitted on HMDFS (EPERM)')
+     def test_walk_named_pipe(self):
+         path = os_helper.TESTFN + '-pipe'
+         os.mkfifo(path)
+@@ -1520,8 +1520,8 @@
+     @unittest.skipUnless(hasattr(os, "mkfifo"), 'requires os.mkfifo()')
+     @unittest.skipIf(sys.platform == "vxworks",
+                     "fifo requires special path on VxWorks")
+-                     'mkfifo(2) not permitted on HMDFS (EPERM)')
+     @unittest.skipIf(sys.platform == 'ohos',
++                     'mkfifo(2) not permitted on HMDFS (EPERM)')
+     def test_walk_named_pipe2(self):
+         path = os_helper.TESTFN + '-dir'
+         os.mkdir(path)
