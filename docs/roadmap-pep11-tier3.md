@@ -2,7 +2,17 @@
 
 > 目标：让 `aarch64-unknown-linux-ohos` 成为 CPython 官方注册的 Tier 3（社区维护）
 > 平台，基础适配合入上游主线，本仓补丁集缩减至平台特定项。
-> 状态：规划中（2026-10-12 立项）｜维护方：OpenHarmony PC Developer 社区
+> 状态：阶段 1 已启动（2026-10-12）｜维护方：OpenHarmony PC Developer 社区
+
+## 阶段 1 进展（2026-10-12）
+
+- 上游查证：config.sub **已接受** `ohos*` / `linux-ohos*-`（2026-05-17 版），
+  仅剩 config.guess 检测缺失
+- 历史：2024-02 Jonathan Schwender 的 config.sub patch 已生效；
+  2026-03 本社区一次提交误发 bug-gnulib（未达 config-patches）
+- 材料：`docs/upstream/2026-10-config-guess-harmonyos.email.eml`（邮件草稿，
+  含修正为 linux-ohos 三元组的 patch，本机验证输出
+  aarch64-unknown-linux-ohos）——待从社区邮箱发送至 config-patches@gnu.org｜维护方：OpenHarmony PC Developer 社区
 
 ## 为什么
 
