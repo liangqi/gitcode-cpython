@@ -1,0 +1,83 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: HarmonyOS Porting <porting@harmonyos.org>
+Date: Tue, 1 Apr 2026 23:30:00 +0800
+Subject: [PATCH 80/89] Makefile.pre.in: use LN_FORCE for bininstall and
+ maninstall symlinks on HarmonyOS
+
+On HarmonyOS, HMDFS may not support symbolic links properly. The
+altbininstall target already uses $(LN_FORCE) for its symlinks
+(introduced in patches 0004, 0021, 0025), but the bininstall and
+maninstall targets still use hardcoded $(LN) -s for all their
+version-agnostic symlinks (python3, python3-config, python3.pc,
+idle3, pydoc3, 2to3, etc.).
+
+Replace all 13 remaining $(LN) -s calls in bininstall and maninstall
+with $(LN_FORCE), which on HarmonyOS resolves to 'ln -s' (without
+the -f flag, since callers already rm -f the target first) or 'ln -sf'
+on other platforms. This ensures consistent symlink handling across
+all install targets.
+
+Adapted from Python 3.9 port patch 0063-Makefile.pre.in.patch.
+---
+ Makefile.pre.in | 26 +++++++++++++-------------
+ 1 file changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/Makefile.pre.in b/Makefile.pre.in
+--- a/Makefile.pre.in
++++ b/Makefile.pre.in
+@@ -2046,34 +2046,34 @@ bininstall: commoninstall altbininstall
+ 	then rm -f $(DESTDIR)$(BINDIR)/python3$(EXE); \
+ 	else true; \
+ 	fi
+-	(cd $(DESTDIR)$(BINDIR); $(LN) -s python$(VERSION)$(EXE) python3$(EXE))
++	(cd $(DESTDIR)$(BINDIR); $(LN_FORCE) python$(VERSION)$(EXE) python3$(EXE))
+ 	-if test "$(VERSION)" != "$(LDVERSION)"; then \
+ 		rm -f $(DESTDIR)$(BINDIR)/python$(VERSION)-config; \
+-		(cd $(DESTDIR)$(BINDIR); $(LN) -s python$(LDVERSION)-config python$(VERSION)-config); \
++		(cd $(DESTDIR)$(BINDIR); $(LN_FORCE) python$(LDVERSION)-config python$(VERSION)-config); \
+ 		rm -f $(DESTDIR)$(LIBPC)/python-$(LDVERSION).pc; \
+-		(cd $(DESTDIR)$(LIBPC); $(LN) -s python-$(VERSION).pc python-$(LDVERSION).pc); \
++		(cd $(DESTDIR)$(LIBPC); $(LN_FORCE) python-$(VERSION).pc python-$(LDVERSION).pc); \
+ 		rm -f $(DESTDIR)$(LIBPC)/python-$(LDVERSION)-embed.pc; \
+-		(cd $(DESTDIR)$(LIBPC); $(LN) -s python-$(VERSION)-embed.pc python-$(LDVERSION)-embed.pc); \
++		(cd $(DESTDIR)$(LIBPC); $(LN_FORCE) python-$(VERSION)-embed.pc python-$(LDVERSION)-embed.pc); \
+ 	fi
+ 	-rm -f $(DESTDIR)$(BINDIR)/python3-config
+-	(cd $(DESTDIR)$(BINDIR); $(LN) -s python$(VERSION)-config python3-config)
++	(cd $(DESTDIR)$(BINDIR); $(LN_FORCE) python$(VERSION)-config python3-config)
+ 	-rm -f $(DESTDIR)$(LIBPC)/python3.pc
+-	(cd $(DESTDIR)$(LIBPC); $(LN) -s python-$(VERSION).pc python3.pc)
++	(cd $(DESTDIR)$(LIBPC); $(LN_FORCE) python-$(VERSION).pc python3.pc)
+ 	-rm -f $(DESTDIR)$(LIBPC)/python3-embed.pc
+-	(cd $(DESTDIR)$(LIBPC); $(LN) -s python-$(VERSION)-embed.pc python3-embed.pc)
++	(cd $(DESTDIR)$(LIBPC); $(LN_FORCE) python-$(VERSION)-embed.pc python3-embed.pc)
+ 	-rm -f $(DESTDIR)$(BINDIR)/idle3
+-	(cd $(DESTDIR)$(BINDIR); $(LN) -s idle$(VERSION) idle3)
++	(cd $(DESTDIR)$(BINDIR); $(LN_FORCE) idle$(VERSION) idle3)
+ 	-rm -f $(DESTDIR)$(BINDIR)/pydoc3
+-	(cd $(DESTDIR)$(BINDIR); $(LN) -s pydoc$(VERSION) pydoc3)
++	(cd $(DESTDIR)$(BINDIR); $(LN_FORCE) pydoc$(VERSION) pydoc3)
+ 	-rm -f $(DESTDIR)$(BINDIR)/2to3
+-	(cd $(DESTDIR)$(BINDIR); $(LN) -s 2to3-$(VERSION) 2to3)
++	(cd $(DESTDIR)$(BINDIR); $(LN_FORCE) 2to3-$(VERSION) 2to3)
+ 	if test "x$(LIPO_32BIT_FLAGS)" != "x" ; then \
+ 		rm -f $(DESTDIR)$(BINDIR)/python3-32$(EXE); \
+-		(cd $(DESTDIR)$(BINDIR); $(LN) -s python$(VERSION)-32$(EXE) python3-32$(EXE)) \
++		(cd $(DESTDIR)$(BINDIR); $(LN_FORCE) python$(VERSION)-32$(EXE) python3-32$(EXE)) \
+ 	fi
+ 	if test "x$(LIPO_INTEL64_FLAGS)" != "x" ; then \
+ 		rm -f $(DESTDIR)$(BINDIR)/python3-intel64$(EXE); \
+-		(cd $(DESTDIR)$(BINDIR); $(LN) -s python$(VERSION)-intel64$(EXE) python3-intel64$(EXE)) \
++		(cd $(DESTDIR)$(BINDIR); $(LN_FORCE) python$(VERSION)-intel64$(EXE) python3-intel64$(EXE)) \
+ 	fi
+ 
+ # Install the versioned manual page
+@@ -2094,7 +2094,7 @@ altmaninstall:
+ .PHONY: maninstall
+ maninstall:	altmaninstall
+ 	-rm -f $(DESTDIR)$(MANDIR)/man1/python3.1
+-	(cd $(DESTDIR)$(MANDIR)/man1; $(LN) -s python$(VERSION).1 python3.1)
++	(cd $(DESTDIR)$(MANDIR)/man1; $(LN_FORCE) python$(VERSION).1 python3.1)
+ 
+ # Install the library
+ XMLLIBSUBDIRS=  xml xml/dom xml/etree xml/parsers xml/sax

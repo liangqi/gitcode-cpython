@@ -1,0 +1,15 @@
+diff --git a/Makefile.pre.in b/Makefile.pre.in
+index 86ae1a4..e64f3d5 100644
+--- a/Makefile.pre.in
++++ b/Makefile.pre.in
+@@ -67,6 +67,10 @@ SHELL=		/bin/sh -e
+ # Use this to make a link between python$(VERSION) and python in $(BINDIR)
+ LN=		@LN@
+ 
++# On HarmonyOS with musl libc, extension modules must link against
++# libpython to resolve Python API symbols at load time.
++HARMONYOS_MODLIBS = $(shell uname -s 2>/dev/null | grep -qi harmony && echo "-L. -lpython$(LDVERSION)" || echo "")
++
+ # Portable install script (configure doesn't always guess right)
+ INSTALL=	@INSTALL@
+ INSTALL_PROGRAM=@INSTALL_PROGRAM@
