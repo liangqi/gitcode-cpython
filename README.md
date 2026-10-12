@@ -26,6 +26,7 @@ scripts/
     trim_suggest.sh       #   裁剪建议（探针报告 × 元数据 → REMOVE/keep）
   fix_patch.py            # 补丁格式修复（构建出 python 后可用）
 docs/
+  roadmap-pep11-tier3.md  # 路标：注册 CPython PEP 11 Tier 3（上游合入计划）
   capability-matrix.md    # 内核能力矩阵（三代内核对照）
   build-3.12.9-k1.13.md   # 构建指南（全部坑位）与测试结果
   build-3.12.9-k1.12.md   # 历史组合构建说明
