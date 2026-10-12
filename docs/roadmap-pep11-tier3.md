@@ -10,9 +10,9 @@
   仅剩 config.guess 检测缺失
 - 历史：2024-02 Jonathan Schwender 的 config.sub patch 已生效；
   2026-03 本社区一次提交误发 bug-gnulib（未达 config-patches）
-- 材料：`docs/upstream/2026-10-config-guess-harmonyos.email.eml`（邮件草稿，
-  含修正为 linux-ohos 三元组的 patch，本机验证输出
-  aarch64-unknown-linux-ohos）——待从社区邮箱发送至 config-patches@gnu.org｜维护方：OpenHarmony PC Developer 社区
+- **已提交（2026-10-12）**：邮件已送达 config-patches@gnu.org 并公开归档
+  （lists.gnu.org/archive/html/config-patches/2026-10/msg00000.html），
+  发件人 goblinrs@foxmail.com（已订阅）。等待维护者技术审阅。｜维护方：OpenHarmony PC Developer 社区
 
 ## 为什么
 
