@@ -21,11 +21,15 @@
 | mp 默认 forkserver | 3.14 上游改默认 start method | abstract socket 补丁（0017）正常支撑 ✓ |
 | config.guess 不识别 | 新版 config.guess（同 3.13） | 0001 补丁（**series 生成时注意别被头部 sed 误吞**——本次踩过） |
 
-## 已知缺陷
+## 已知缺陷（平台级，跨 3.12~3.14）
 
-- **`_ctypes` import 报 MemoryError**（模块加载/RUNPATH 正常，初始化失败）——
-  3.14 的 ctypes 初始化在 OHOS 上的兼容问题，待专项排查；
-  pip（纯 py）不受影响，工作可用
+- **ctypes 回调（CFUNCTYPE 等）报 MemoryError**：根因是 libffi 的
+  `ffi_closure_alloc` 在**已签名** .so 中返回 NULL（未签名库正常；
+  静态链同样失败；libffi 3.4.4/3.5.2、static-tramp/exec-tramp/pax-emutramp
+  配置全灭——指向 OHOS 签名体系对 exec 内存分配的约束，需平台侧文档支持）
+- 3.14 曾因 gh-128485 预检在 import 时暴露此缺陷 → 补丁 0124 跳过预检，
+  恢复与 3.12/3.13 同等功能态：**CDLL/结构体/FFI 调用正常，仅回调不可用**
+- pip（纯 py）不受影响
 - 其余测试失败（33）与 3.13.16 同源（暂缓 skip + 新版本测试）
 
 ## 构建

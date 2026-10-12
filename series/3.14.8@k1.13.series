@@ -66,3 +66,4 @@ patches/3.14.8/tests/0119-Fix-test_shutil-mkfifo-copyfile-OHOS@k1.13.patch
 patches/3.14.8/platform/0121-configure-HarmonyOS-enable-shared.patch
 patches/3.14.8/platform/0122-Makefile.pre.in-HarmonyOS-slim-install.patch
 patches/3.14.8/platform/0123-Lib-ssl.py-OHOS-system-ca-path.patch
+patches/3.14.8/platform/0124-_ctypes-skip-closure-precheck-OHOS.patch
