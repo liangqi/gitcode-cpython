@@ -1,0 +1,16 @@
+--- a/Modules/zlibmodule.c
++++ b/Modules/zlibmodule.c
+@@ -1178,7 +1178,13 @@
+     if (!PyArg_ParseTuple(args, "y*|k:adler32", &pbuf, &val))
+         return NULL;
+
++#ifdef ZLIB_HAS_ADLER32_Z
++    /* zlib >= 1.2.12 provides adler32_z() with z_size_t (64-bit) length,
++     * fixing silent truncation for buffers > 4GB (uInt is 32-bit). */
++    result = adler32_z(val, pbuf.buf, pbuf.len);
++#else
+     result = adler32(val, pbuf.buf, (uInt)pbuf.len);
++#endif
+     PyBuffer_Release(&pbuf);
+     return PyLong_FromUnsignedLong(result);
+ }
