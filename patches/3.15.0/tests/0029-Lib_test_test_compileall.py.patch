@@ -1,9 +1,11 @@
---- a/Lib/test/test_compileall.py	2025-02-04 22:38:38.000000000 +0800
-+++ b/Lib/test/test_compileall.py	2026-04-01 23:43:23.172777969 +0800
-@@ -28,6 +28,25 @@
- from test import support
- from test.support import os_helper
- from test.support import script_helper
+diff --git a/Lib/test/test_compileall.py b/Lib/test/test_compileall.py
+index 9a6ca2b..44fbad8 100644
+--- a/Lib/test/test_compileall.py
++++ b/Lib/test/test_compileall.py
+@@ -22,6 +22,25 @@ try:
+     from concurrent.futures.process import _check_system_limits
+     _check_system_limits()
+     _have_multiprocessing = True
 +
 +# Check if the filesystem supports hardlinks at runtime.
 +# On HarmonyOS HMDFS, hardlink(2) returns EPERM.
@@ -23,10 +25,37 @@
 +        shutil.rmtree(tmpdir)
 +
 +_can_hardlink = _check_hardlink()
- from test.test_py_compile import without_source_date_epoch
- from test.test_py_compile import SourceDateEpochTestMeta
- from test.support.os_helper import FakePath
-@@ -921,6 +940,7 @@
+ except (NotImplementedError, ModuleNotFoundError):
+     _have_multiprocessing = False
+ 
+@@ -456,6 +475,8 @@ class CompileallTestsBase:
+                     pass
+ 
+     @os_helper.skip_unless_symlink
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'symlink not fully functional on HMDFS')
+     def test_ignore_symlink_destination(self):
+         # Create folders for allowed files, symlinks and prohibited area
+         allowed_path = os.path.join(self.directory, "test", "dir", "allowed")
+@@ -742,6 +763,8 @@ class CommandLineTestsBase:
+         self.assertCompiled(eggfn)
+ 
+     @os_helper.skip_unless_symlink
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'HMDFS symlink support incomplete on OHOS')
+     def test_symlink_loop(self):
+         # Currently, compileall ignores symlinks to directories.
+         # If that limitation is ever lifted, it should protect against
+@@ -947,6 +970,8 @@ class CommandLineTestsBase:
+                     pass
+ 
+     @os_helper.skip_unless_symlink
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'symlink not fully functional on HMDFS')
+     def test_ignore_symlink_destination(self):
+         # Create folders for allowed files, symlinks and prohibited area
+         allowed_path = os.path.join(self.directory, "test", "dir", "allowed")
+@@ -976,6 +1001,7 @@ class CommandLineTestsBase:
          # only for more than one optimization level
          self.assertRunNotOK(self.directory, "-o 1", "--hardlink-dupes")
  
@@ -34,3 +63,43 @@
      def test_hardlink(self):
          # 'a = 0' code produces the same bytecode for the 3 optimization
          # levels. All three .pyc files must have the same inode (hardlinks).
+@@ -1084,6 +1110,7 @@ class HardlinkDedupTestsBase:
+         self.assertEqual(is_hardlink(pycs[1], pycs[2]),
+                          not docstring)
+ 
++    @skipUnless(_can_hardlink, 'Filesystem does not support hardlinks')
+     def test_hardlink(self):
+         # Test deduplication on all combinations
+         for code, docstring, assertion in self.iter_codes():
+@@ -1093,6 +1120,7 @@ class HardlinkDedupTestsBase:
+                     self.compile_dir()
+                     self.check_hardlinks(script, docstring, assertion)
+ 
++    @skipUnless(_can_hardlink, 'Filesystem does not support hardlinks')
+     def test_only_two_levels(self):
+         # Don't build the 3 optimization levels, but only 2
+         for opts in ((0, 1), (1, 2), (0, 2)):
+@@ -1106,6 +1134,7 @@ class HardlinkDedupTestsBase:
+                     pyc2 = get_pyc(script, opts[1])
+                     self.assertTrue(is_hardlink(pyc1, pyc2))
+ 
++    @skipUnless(_can_hardlink, 'Filesystem does not support hardlinks')
+     def test_duplicated_levels(self):
+         # compile_dir() must not fail if optimize contains duplicated
+         # optimization levels and/or if optimization levels are not sorted.
+@@ -1118,6 +1147,7 @@ class HardlinkDedupTestsBase:
+             pyc2 = get_pyc(script, 1)
+             self.assertTrue(is_hardlink(pyc1, pyc2))
+ 
++    @skipUnless(_can_hardlink, 'Filesystem does not support hardlinks')
+     def test_recompilation(self):
+         # Test compile_dir() when pyc files already exists and the script
+         # content changed
+@@ -1143,6 +1173,7 @@ class HardlinkDedupTestsBase:
+             # opt-1.pyc and opt-2.pyc have different content
+             self.assertFalse(filecmp.cmp(pycs[1], pycs[2], shallow=True))
+ 
++    @skipUnless(_can_hardlink, 'Filesystem does not support hardlinks')
+     def test_import(self):
+         # Test that import updates a single pyc file when pyc files already
+         # exists and the script content changed

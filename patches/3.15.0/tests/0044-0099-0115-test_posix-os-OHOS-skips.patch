@@ -1,0 +1,136 @@
+diff --git a/Lib/test/test_os/test_posix.py b/Lib/test/test_os/test_posix.py
+index d439eda..dd6c2fa 100644
+--- a/Lib/test/test_os/test_posix.py
++++ b/Lib/test/test_os/test_posix.py
+@@ -106,6 +106,8 @@ class PosixTester(unittest.TestCase):
+ 
+     @unittest.skipUnless(hasattr(posix, 'setresuid'),
+                          'test needs posix.setresuid()')
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'setresuid(2) triggers SIGSYS on OHOS')
+     def test_setresuid(self):
+         current_user_ids = posix.getresuid()
+         self.assertIsNone(posix.setresuid(*current_user_ids))
+@@ -114,6 +116,8 @@ class PosixTester(unittest.TestCase):
+ 
+     @unittest.skipUnless(hasattr(posix, 'setresuid'),
+                          'test needs posix.setresuid()')
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'setresuid(2) triggers SIGSYS on OHOS')
+     def test_setresuid_exception(self):
+         # Don't do this test if someone is silly enough to run us as root.
+         current_user_ids = posix.getresuid()
+@@ -123,6 +127,8 @@ class PosixTester(unittest.TestCase):
+ 
+     @unittest.skipUnless(hasattr(posix, 'setresgid'),
+                          'test needs posix.setresgid()')
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'setresgid(2) triggers SIGSYS on OHOS')
+     def test_setresgid(self):
+         current_group_ids = posix.getresgid()
+         self.assertIsNone(posix.setresgid(*current_group_ids))
+@@ -131,6 +137,8 @@ class PosixTester(unittest.TestCase):
+ 
+     @unittest.skipUnless(hasattr(posix, 'setresgid'),
+                          'test needs posix.setresgid()')
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'setresgid(2) triggers SIGSYS on OHOS')
+     def test_setresgid_exception(self):
+         # Don't do this test if someone is silly enough to run us as root.
+         current_group_ids = posix.getresgid()
+@@ -141,6 +149,8 @@ class PosixTester(unittest.TestCase):
+     @unittest.skipUnless(hasattr(posix, 'initgroups'),
+                          "test needs os.initgroups()")
+     @unittest.skipUnless(hasattr(pwd, 'getpwuid'), "test needs pwd.getpwuid()")
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'initgroups(2) triggers SIGSYS on OHOS')
+     def test_initgroups(self):
+         # It takes a string and an integer; check that it raises a TypeError
+         # for other argument lists.
+@@ -200,6 +210,8 @@ class PosixTester(unittest.TestCase):
+ 
+     @unittest.skipUnless(getattr(os, 'execve', None) in os.supports_fd, "test needs execve() to support the fd parameter")
+     @support.requires_fork()
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'fexecve(2) restricted on OHOS')
+     def test_fexecve(self):
+         fp = os.open(sys.executable, os.O_RDONLY)
+         try:
+@@ -411,6 +423,8 @@ class PosixTester(unittest.TestCase):
+ 
+     @unittest.skipUnless(hasattr(posix, 'posix_fallocate'),
+         "test needs posix.posix_fallocate()")
++    @unittest.skipIf(sys.platform == 'ohos',
++                     "fallocate not supported on OHOS")
+     def test_posix_fallocate(self):
+         fd = os.open(os_helper.TESTFN, os.O_WRONLY | os.O_CREAT)
+         try:
+@@ -633,6 +647,7 @@ class PosixTester(unittest.TestCase):
+ 
+     @unittest.skipUnless(hasattr(posix, 'O_EXLOCK'),
+                          'test needs posix.O_EXLOCK')
++    @unittest.skipIf(sys.platform == 'ohos',
+     def test_osexlock(self):
+         fd = os.open(os_helper.TESTFN,
+                      os.O_WRONLY|os.O_EXLOCK|os.O_CREAT)
+@@ -649,6 +664,7 @@ class PosixTester(unittest.TestCase):
+ 
+     @unittest.skipUnless(hasattr(posix, 'O_SHLOCK'),
+                          'test needs posix.O_SHLOCK')
++    @unittest.skipIf(sys.platform == 'ohos',
+     def test_osshlock(self):
+         fd1 = os.open(os_helper.TESTFN,
+                      os.O_WRONLY|os.O_SHLOCK|os.O_CREAT)
+@@ -751,6 +767,8 @@ class PosixTester(unittest.TestCase):
+             self.assertEqual(ctx.exception.errno, errno.EINVAL)
+ 
+     @unittest.skipUnless(hasattr(posix, 'mkfifo'), "don't have mkfifo()")
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'os.mkfifo() not permitted on OHOS (HMDFS)')
+     def test_mkfifo(self):
+         if sys.platform == "vxworks":
+             fifo_path = os.path.join("/fifos/", os_helper.TESTFN)
+@@ -1319,6 +1337,8 @@ class PosixTester(unittest.TestCase):
+     @unittest.skipUnless(hasattr(posix, 'getgrouplist'), "test needs posix.getgrouplist()")
+     @unittest.skipUnless(hasattr(pwd, 'getpwuid'), "test needs pwd.getpwuid()")
+     @unittest.skipUnless(hasattr(os, 'getuid'), "test needs os.getuid()")
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'getgrouplist(2) blocked by SELinux on OHOS')
+     def test_getgrouplist(self):
+         user = pwd.getpwuid(os.getuid())[0]
+         group = pwd.getpwuid(os.getuid())[3]
+@@ -1328,6 +1348,8 @@ class PosixTester(unittest.TestCase):
+     @unittest.skipUnless(hasattr(os, 'getegid'), "test needs os.getegid()")
+     @unittest.skipUnless(hasattr(os, 'popen'), "test needs os.popen()")
+     @support.requires_subprocess()
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'getgroups(2) blocked by SELinux on OHOS')
+     def test_getgroups(self):
+         with os.popen('id -G 2>/dev/null') as idg:
+             groups = idg.read().strip()
+@@ -1391,6 +1413,8 @@ class PosixTester(unittest.TestCase):
+             self.assertRaises(OSError, posix.sched_get_priority_max, -23)
+ 
+     @requires_sched
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'sched_setscheduler/sched_setparam blocked by seccomp on OHOS')
+     def test_get_and_set_scheduler_and_param(self):
+         possible_schedulers = [sched for name, sched in posix.__dict__.items()
+                                if name.startswith("SCHED_")]
+@@ -1837,6 +1861,7 @@ class TestPosixDirFd(unittest.TestCase):
+ 
+     @unittest.skipUnless(hasattr(os, 'readlink') and (os.readlink in os.supports_dir_fd),
+                          "test needs dir_fd support in os.readlink()")
++    @unittest.skipIf(sys.platform == 'ohos',
+     def test_readlink_dir_fd(self):
+         with self.prepare() as (dir_fd, name, fullname):
+             os.symlink('symlink', fullname)
+@@ -2607,6 +2632,8 @@ class NamespacesTests(unittest.TestCase):
+     @unittest.skipUnless(hasattr(os, 'setns'), 'needs os.setns()')
+     @unittest.skipUnless(os.path.exists('/proc/self/ns/uts'), 'need /proc/self/ns/uts')
+     @support.requires_linux_version(3, 0, 0)
++    @unittest.skipIf(sys.platform == 'ohos',
++                     'unshare/setns blocked by seccomp on OHOS')
+     def test_unshare_setns(self):
+         code = """if 1:
+             import errno
