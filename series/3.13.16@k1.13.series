@@ -7,17 +7,15 @@ patches/3.13.16/platform/0001-config.guess-HarmonyOS-support.patch
 patches/3.13.16/platform/0002-config.sub-HarmonyOS-support.patch
 patches/3.13.16/platform/0003-configure.ac-HarmonyOS-support.patch
 patches/3.13.16/platform/0004-Makefile.pre.in-HarmonyOS-ln-fix.patch
-patches/3.13.16/platform/0005-Modules-Setup.stdlib.in-HarmonyOS-sysroot.patch
 patches/3.13.16/platform/0009-Modules-timemodule.c-OHOS-musl-timezone.patch
 patches/3.13.16/platform/0011-Lib-sysconfig.py-HarmonyOS-platform.patch
 patches/3.13.16/platform/0012-Lib-posixpath.py-OHOS-default-path.patch
 patches/3.13.16/platform/0013-Lib-subprocess.py-HarmonyOS-posix-spawn.patch
 patches/3.13.16/compat/0017-Lib-multiprocessing-util.py-OHOS-abstract-sockets.patch
 patches/3.13.16/hmdfs/0018-Lib-venv-__init__.py-HarmonyOS-symlink-fix.patch
-patches/3.13.16/hmdfs/0019-Modules-posixmodule.c-OHOS-fallocate.patch
+patches/3.13.16/hmdfs/0019-Modules-posixmodule.c-OHOS-sendfile.patch
 patches/3.13.16/hmdfs/0022-Lib-compileall.py-OHOS-hmdfs-hardlink.patch
 patches/3.13.16/platform/0023-Lib-ctypes-util.py-OHOS-ldconfig.patch
-patches/3.13.16/platform/0026-Modules-Setup.stdlib.in-fix-harmonyos-var-parsing.patch
 patches/3.13.16/tests/0027-Lib_test_test_argparse.py.patch
 patches/3.13.16/tests/0028-Lib_test_test_c_locale_coercion.py.patch
 patches/3.13.16/tests/0029-Lib_test_test_compileall.py.patch
@@ -74,3 +72,5 @@ patches/3.13.16/platform/0121-configure-HarmonyOS-enable-shared.patch
 patches/3.13.16/platform/0122-Makefile.pre.in-HarmonyOS-slim-install.patch
 patches/3.13.16/platform/0123-Lib-ssl.py-OHOS-system-ca-path.patch
 patches/3.13.16/platform/0125-Lib-venv-realpath-base-executable.patch
+patches/3.13.16/compat/0127-zlib-adler32-chunked-1MiB.patch
+patches/3.13.16/platform/0128-configure-OHOS-platform-triplet.patch
