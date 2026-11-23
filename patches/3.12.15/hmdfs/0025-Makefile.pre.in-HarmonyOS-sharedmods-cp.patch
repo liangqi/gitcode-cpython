@@ -1,0 +1,10 @@
+--- a/Makefile.pre.in
++++ b/Makefile.pre.in
+@@ -1007,7 +1007,7 @@ sharedmods: $(SHAREDMODS) pybuilddir.txt
+ 		if test $$mod != X; then \
+ 			rm -f $$target/`basename $$mod`; \
+-			$(LN_FORCE) ../../$$mod $$target/`basename $$mod`; \
++			cp -p $$mod $$target/`basename $$mod`; \
+ 		fi; \
+ 	done
+ 
