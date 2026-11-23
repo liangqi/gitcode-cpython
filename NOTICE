@@ -1,0 +1,16 @@
+This repository contains adaptation patches for building CPython on
+HarmonyOS PC (aarch64, musl libc, Clang).
+
+The patches in patches/ modify source files of CPython and are
+derivative works of CPython, which is
+    Copyright (c) 2001-2025 Python Software Foundation; All Rights Reserved
+and licensed under the PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2
+(see LICENSE).
+
+Brief summary of changes: platform detection (config.guess/config.sub/
+MACHDEP), build system fixes for the OHOS SDK toolchain, workarounds
+for HMDFS filesystem and SELinux/seccomp limitations, and upstream
+test adaptations. See series/ and docs/ for details.
+
+The tooling under scripts/ is provided by the OpenHarmony PC Developer
+community under the same license.

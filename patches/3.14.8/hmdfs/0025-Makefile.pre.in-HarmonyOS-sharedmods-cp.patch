@@ -1,0 +1,11 @@
+--- a/Makefile.pre.in
++++ b/Makefile.pre.in
+@@ -1598,7 +1598,7 @@ sharedmods: $(SHAREDMODS) pybuilddir.txt
+ 	$(MKDIR_P) $$target; \
+ 	for mod in X $(SHAREDMODS); do \
+ 		if test $$mod != X; then \
+-			$(LN) -sf ../../$$mod $$target/`basename $$mod`; \
++			cp -p $$mod $$target/`basename $$mod`; \
+ 		fi; \
+ 	done
+ 
