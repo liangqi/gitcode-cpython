@@ -1,0 +1,24 @@
+diff --git a/config.sub b/config.sub
+index 1bb6a05..67077bc 100755
+--- a/config.sub
++++ b/config.sub
+@@ -1784,6 +1784,9 @@ case $os in
+ 		;;
+ 	none)
+ 		;;
++	ohos*)
++		# HarmonyOS/OpenHarmony
++		;;
+ 	kernel* | msvc* )
+ 		# Restricted further below
+ 		;;
+@@ -1830,7 +1833,8 @@ esac
+ case $kernel-$os-$obj in
+ 	linux-gnu*- | linux-android*- | linux-dietlibc*- | linux-llvm*- \
+ 		    | linux-mlibc*- | linux-musl*- | linux-newlib*- \
+-		    | linux-relibc*- | linux-uclibc*- )
++		    | linux-relibc*- | linux-uclibc*- \
++		    | linux-ohos*- )
+ 		;;
+ 	uclinux-uclibc*- )
+ 		;;

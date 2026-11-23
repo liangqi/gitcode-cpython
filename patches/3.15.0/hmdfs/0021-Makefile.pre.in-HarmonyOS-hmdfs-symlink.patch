@@ -1,0 +1,10 @@
+--- a/Makefile.pre.in
++++ b/Makefile.pre.in
+@@ -2502,7 +2502,7 @@ altbininstall: $(BUILDPYTHON) @FRAMEWORKPYTHONW@
+ 				$(INSTALL_SHARED) $(LDLIBRARY) $(DESTDIR)$(LIBDIR)/$(INSTSONAME); \
+ 				if test $(LDLIBRARY) != $(INSTSONAME); then \
+-					(cd $(DESTDIR)$(LIBDIR); $(LN) -sf $(INSTSONAME) $(LDLIBRARY)) \
++					(cd $(DESTDIR)$(LIBDIR); rm -f $(LDLIBRARY); cp -p $(INSTSONAME) $(LDLIBRARY)) \
+ 				fi \
+ 			fi; \
+ 			if test -n "$(PY3LIBRARY)"; then \
