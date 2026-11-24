@@ -174,7 +174,7 @@ assert old in s, "ABI check block not found"
 open(sys.argv[2], 'w').write(s.replace(old, new))
 PYB
     mkdir -p $DEPS/readline-module
-    clang -fPIC -O2 -std=c11 -fvisibility=hidden -DPy_BUILD_CORE_MODULE \
+    clang -fPIC -O2 -std=c11 -fvisibility=hidden -DPy_BUILD_CORE_MODULE -DHAVE_RL_APPEND_HISTORY -DHAVE_RL_CATCH_SIGNAL -DHAVE_RL_COMPLETION_APPEND_CHARACTER -DHAVE_RL_COMPLETION_MATCHES -DHAVE_RL_COMPLETION_SUPPRESS_APPEND -DHAVE_RL_PRE_INPUT_HOOK -DHAVE_RL_RESIZE_TERMINAL \
         -I$SRC -I$SRC/Include -I$SRC/Include/internal -I$SRC/Modules \
         -I$DEPS/readline/include -I$DEPS/ncurses/include \
         -c $RL_GEN -o $PB/.readline.o 2>/dev/null \
