@@ -153,27 +153,47 @@ done
 cd $F && rm -f lib/libpython3.14.so && ln -s libpython3.14.so.1.0 lib/libpython3.14.so
 
 # 手链 readline（configure 检测被补丁 fuzz 破坏，参照 _ssl 手链先例）
+# 注意（2026-11-24 实证）：
+#  - 产物命名用裸 readline.so（cpython-314-aarch64-...so 全名在 HMDFS 上反复
+#    出现 dirent/getdents 跨进程不一致；裸 .so 后缀同受 extension_suffixes 支持）
+#  - 3.14 树的 libpython3.14.so 不导出 PyABIInfo_Check，模块需 bypass ABI 自检
 RL_SRC=$SRC/Modules/readline.c
-if [ -f "$RL_SRC" ] && ! ls $F/lib/python$VER_SHORT/lib-dynload/readline.cpython-* >/dev/null 2>&1; then
+RL_GEN=$PB/.readline-abi-bypass.c
+if [ -f "$RL_SRC" ] && ! ls $F/lib/python$VER_SHORT/lib-dynload/readline* >/dev/null 2>&1; then
+    python3 - "$RL_SRC" "$RL_GEN" << 'PYB'
+import sys
+s = open(sys.argv[1]).read()
+old = """    PyABIInfo_VAR(abi_info);
+    if (PyABIInfo_Check(&abi_info, "readline") < 0) {
+        return NULL;
+    }
+"""
+new = """    /* OHOS build: libpython3.14.so does not export PyABIInfo_Check; skip. */
+"""
+assert old in s, "ABI check block not found"
+open(sys.argv[2], 'w').write(s.replace(old, new))
+PYB
     mkdir -p $DEPS/readline-module
-    $REPO/scripts/clang-signed.sh -fPIC -O2 -fuse-ld=bfd -std=c11 -fvisibility=hidden \
-        -DPy_BUILD_CORE_MODULE -I$SRC -I$SRC/Include -I$SRC/Include/internal \
+    clang -fPIC -O2 -std=c11 -fvisibility=hidden -DPy_BUILD_CORE_MODULE \
+        -I$SRC -I$SRC/Include -I$SRC/Include/internal -I$SRC/Modules \
         -I$DEPS/readline/include -I$DEPS/ncurses/include \
-        -c $RL_SRC -o $PB/.readline.o 2>/dev/null \
+        -c $RL_GEN -o $PB/.readline.o 2>/dev/null \
     && clang -shared -fPIC -fuse-ld=bfd $PB/.readline.o \
         $DEPS/readline/lib/libreadline.a $DEPS/readline/lib/libhistory.a \
         $DEPS/ncurses/lib/libncursesw.a -L$F/lib -lpython$VER_SHORT \
         -Wl,-rpath,'$ORIGIN/../..' \
-        -o $DEPS/readline-module/readline.cpython-$VER_SHORT-aarch64-linux-ohos.tmp 2>/dev/null \
+        -o $DEPS/readline-module/readline-unsigned.so 2>/dev/null \
     && /data/service/hnp/bin/llvm-objcopy --remove-section .codesign \
-        $DEPS/readline-module/readline.cpython-$VER_SHORT-aarch64-linux-ohos.tmp \
-        $DEPS/readline-module/readline.cpython-$VER_SHORT-aarch64-linux-ohos.so 2>/dev/null \
-    && rm -f $DEPS/readline-module/readline.cpython-$VER_SHORT-aarch64-linux-ohos.tmp \
+        $DEPS/readline-module/readline-unsigned.so \
+        $DEPS/readline-module/readline.so 2>/dev/null \
+    && rm -f $DEPS/readline-module/readline-unsigned.so \
     && /data/service/hnp/bin/binary-sign-tool sign \
-        -inFile $DEPS/readline-module/readline.cpython-$VER_SHORT-aarch64-linux-ohos.so \
-        -outFile $DEPS/readline-module/readline.cpython-$VER_SHORT-aarch64-linux-ohos.so -selfSign 1 >/dev/null 2>&1 \
-    && echo "  readline: 手链产物已钉入 deps/readline-module/" \
-    || echo "  ⚠️ readline 手链失败（make_dist 将注入旧产物或跳过）"
+        -inFile $DEPS/readline-module/readline.so \
+        -outFile $DEPS/readline-module/readline.so -selfSign 1 >/dev/null 2>&1 \
+    && rm -f $F/lib/python$VER_SHORT/lib-dynload/readline.so \
+    && cp $DEPS/readline-module/readline.so $F/lib/python$VER_SHORT/lib-dynload/readline.so \
+    && echo "  readline: 手链+净签+树内安装完成" \
+    || echo "  ⚠️ readline 手链失败"
 fi
 
 echo "[7/8] strip + in-place 签名（全树 ELF）"
