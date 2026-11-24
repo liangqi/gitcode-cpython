@@ -143,7 +143,10 @@ for m in _ssl _hashlib; do
 done
 cp build/lib.ohos-aarch64-cpython-3.13.16/_ssl*.so build/lib.ohos-aarch64-cpython-3.13.16/_hashlib*.so $F/lib/python3.13/lib-dynload/ 2>/dev/null || true
 # 运行库随包（自包含）
-cp $FFI/lib/libffi.so.8 $F/lib/ 2>/dev/null || true
+# libffi：必须用 deps/libffi 钉住的 3.5.2 构建（sha 1a84e18a4c20…）。
+# HNP libffi_3.4.4 的 ffi_closure_alloc 在 HongMeng 内核 1.13 上返回 NULL
+# → ctypes 回调 MemoryError（2026-11-24 实证，签名无关，是 3.4.4 构建本身缺陷）。
+cp $DEPS/libffi/lib/libffi.so.8 $F/lib/ 2>/dev/null || true
 for lib in libgdbm.so.6 libreadline.so.8 libncursesw.so.6; do
   found=$(find $DEPS $GT -name "$lib" 2>/dev/null | head -1)
   [ -n "$found" ] && cp "$found" $F/lib/ 2>/dev/null || true
