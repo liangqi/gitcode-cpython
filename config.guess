@@ -979,6 +979,16 @@ EOF
     *:Minix:*:*)
 	GUESS=$UNAME_MACHINE-unknown-minix
 	;;
+    *:HarmonyOS:*:*)
+	# HarmonyOS/OpenHarmony detection (OHOS adaptation)
+	case "$UNAME_MACHINE" in
+	    aarch64|arm64) GUESS=aarch64-unknown-linux-ohos ;;
+	    armv7*|arm*)   GUESS=arm-unknown-linux-ohos ;;
+	    x86_64|amd64)  GUESS=x86_64-unknown-linux-ohos ;;
+	    i?86)          GUESS=i686-unknown-linux-ohos ;;
+	    *)             GUESS=$UNAME_MACHINE-unknown-linux-ohos ;;
+	esac
+	;;
     aarch64:Linux:*:*)
 	set_cc_for_build
 	CPU=$UNAME_MACHINE
