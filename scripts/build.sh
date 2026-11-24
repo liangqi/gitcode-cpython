@@ -158,8 +158,8 @@ cd $F && rm -f lib/libpython3.13.so && ln -s libpython3.13.so.1.0 lib/libpython3
 RL_SRC=$SRC/Modules/readline.c
 if [ -f "$RL_SRC" ] && ! ls $F/lib/python$VER_SHORT/lib-dynload/readline.cpython-* >/dev/null 2>&1; then
     mkdir -p $DEPS/readline-module
-    $REPO/scripts/clang-signed.sh -fPIC -O2 -fuse-ld=bfd -std=c11 -fvisibility=hidden \
-        -DPy_BUILD_CORE_MODULE -I$SRC -I$SRC/Include -I$SRC/Include/internal \
+    clang -fPIC -O2 -std=c11 -fvisibility=hidden \
+        -DPy_BUILD_CORE_MODULE -DHAVE_RL_APPEND_HISTORY -DHAVE_RL_CATCH_SIGNAL -DHAVE_RL_COMPLETION_APPEND_CHARACTER -DHAVE_RL_COMPLETION_MATCHES -DHAVE_RL_COMPLETION_SUPPRESS_APPEND -DHAVE_RL_PRE_INPUT_HOOK -DHAVE_RL_RESIZE_TERMINAL -I$SRC -I$SRC/Include -I$SRC/Include/internal -I$SRC/Modules \
         -I$DEPS/readline/include -I$DEPS/ncurses/include \
         -c $RL_SRC -o $PB/.readline.o 2>/dev/null \
     && clang -shared -fPIC -fuse-ld=bfd $PB/.readline.o \
