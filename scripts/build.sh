@@ -143,7 +143,9 @@ for m in _ssl _hashlib; do
 done
 cp build/lib.ohos-aarch64-cpython-3.12.15/_ssl*.so build/lib.ohos-aarch64-cpython-3.12.15/_hashlib*.so $F/lib/python3.12/lib-dynload/ 2>/dev/null || true
 # 运行库随包（自包含）
-cp $FFI/lib/libffi.so.8 $F/lib/ 2>/dev/null || true
+# libffi：用 deps 钉住的 3.5.2 构建（HNP 3.4.4 的 ffi_closure_alloc 在
+# HongMeng 内核 1.13 返回 NULL → ctypes 回调 MemoryError，2026-11-24 实证）
+cp $DEPS/libffi/lib/libffi.so.8 $F/lib/ 2>/dev/null || true
 for lib in libgdbm.so.6 libreadline.so.8 libncursesw.so.6; do
   found=$(find $DEPS $GT -name "$lib" 2>/dev/null | head -1)
   [ -n "$found" ] && cp "$found" $F/lib/ 2>/dev/null || true
@@ -241,8 +243,8 @@ if os.path.exists(dst+'.s') and os.path.getsize(dst+'.s')>0:
 done
 
 # P1c: libffi.so.8 随包（ctypes 依赖）
-if [ -f /data/service/hnp/libffi.org/libffi_3.4.4/lib/libffi.so.8 ]; then
-    cp /data/service/hnp/libffi.org/libffi_3.4.4/lib/libffi.so.8 "$F/lib/" 2>/dev/null || true
+if [ -f $DEPS/libffi/lib/libffi.so.8 ]; then
+    cp $DEPS/libffi/lib/libffi.so.8 "$F/lib/" 2>/dev/null || true
 fi
 
 # P1d: RUNPATH on main binary（零环境变量）
