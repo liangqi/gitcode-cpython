@@ -728,6 +728,9 @@ def get_platform():
         # i386, etc.
         # XXX what about Alpha, SPARC, etc?
         return  f"{osname}-{machine}"
+    elif osname[:9] == "harmonyos" or osname[:4] == "ohos":
+        # HarmonyOS/OpenHarmony: release contains spaces, skip it
+        return "ohos-%s" % (machine,)
     elif osname[:5] == "sunos":
         if release[0] >= "5":           # SunOS 5 == Solaris 2
             osname = "solaris"
