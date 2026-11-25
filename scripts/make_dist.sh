@@ -36,6 +36,13 @@ cp -r "$TREE" "$WORK/$DIRNAME"
 find "$WORK/$DIRNAME" -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
 find "$WORK/$DIRNAME" -name '*.pyc' -delete 2>/dev/null || true
 
+# 发行树不携带 test 包
+PVSUB=$(echo $VER | cut -d. -f1,2)
+if [ -d "$WORK/$DIRNAME/lib/python$PVSUB/test" ]; then
+    rm -rf "$WORK/$DIRNAME/lib/python$PVSUB/test"
+    echo "  test 包已剪除（发行树）"
+fi
+
 echo "[1.5/4] ensurepip 安装 pip（树内自包含运行，RUNPATH 解析依赖）..."
 PY="$WORK/$DIRNAME/bin/python3.12"
 if [ -x "$PY" ] && ! ( cd "$WORK/$DIRNAME" && LD_LIBRARY_PATH= "$PY" -m pip --version ) >/dev/null 2>&1; then
