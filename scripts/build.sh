@@ -23,8 +23,8 @@ PB=$HOME/python-build
 SRC=$PB/src314
 DISTOUT=$PB/dist
 DEPS=$PB/deps
-GT=/data/service/hnp/gettext.org/gettext_0.26; XZ=/data/service/hnp/xz.org/xz_v5.8.2
-FFI=/data/service/hnp/libffi.org/libffi_3.4.4; BZ2=/data/service/hnp/bzip2.org/bzip2_1.0.8
+GT=$DEPS/gettext; XZ=$DEPS/xz  # 自包含：钉在 deps（2026-11-25 起）
+FFI=$DEPS/libffi; BZ2=$DEPS/bzip2  # 自包含：钉在 deps
 SSL=$DEPS/openssl
 SIGN() { /data/service/hnp/bin/binary-sign-tool sign -inFile "$1" -outFile "$1" -selfSign 1 >/dev/null 2>&1; }
 IS_ELF() { head -c4 "$1" 2>/dev/null | grep -q ELF; }
@@ -55,7 +55,7 @@ if "CAN_RAW_FD_FRAMES" in c and "OHOS_CAN_FALLBACK" not in c:
 EOF2
 CPPFLAGS="-I$SSL/include -I$DEPS/sqlite3/include -I$DEPS/readline/include -I$DEPS/ncurses/include -I$DEPS/gdbm/include -I$GT/include -I$XZ/include -I$FFI/include -I$BZ2/include" \
 LDFLAGS="-L$SSL/lib -L$DEPS/sqlite3/lib -L$DEPS/readline/lib -L$DEPS/ncurses/lib -L$DEPS/gdbm/lib -L$GT/lib -L$XZ/lib -L$FFI/lib -L$BZ2/lib -fuse-ld=bfd" \
-./configure --prefix=$PB/install$V --enable-shared --with-openssl=$SSL \
+./configure --prefix=$PB/install$V --enable-shared --with-readline=readline --with-openssl=$SSL \
     ac_cv_file__dev_ptmx=yes ac_cv_header_linux_netfilter_ipv4_h=no > /dev/null 2>&1 || { tail -5 config.log; exit 1; }
 grep -q "MACHDEP=	ohos" Makefile && echo "  MACHDEP=ohos ✓"
 
