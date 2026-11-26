@@ -48,14 +48,20 @@ PY="$WORK/$DIRNAME/bin/python3.13"
 if [ -x "$PY" ] && ! ( cd "$WORK/$DIRNAME" && LD_LIBRARY_PATH= "$PY" -m pip --version ) >/dev/null 2>&1; then
     ( cd "$WORK/$DIRNAME" && LD_LIBRARY_PATH= PYTHONDONTWRITEBYTECODE=1 "$PY" -m ensurepip ) \
         || echo "⚠️ ensurepip 失败（制品将不含 pip）" >&2
-    # pip 脚本 shebang 改 env 形式（安装后路径才有效）
-    for p in "$WORK/$DIRNAME"/bin/pip*; do
-        [ -f "$p" ] || continue
-        sed -i '1s|^#!.*python.*|#!/usr/bin/env python3|' "$p"
-    done
 fi
 ( cd "$WORK/$DIRNAME" && LD_LIBRARY_PATH= "$PY" -m pip --version ) >/dev/null 2>&1 \
     && echo "  pip: OK" || echo "  pip: 缺失"
+
+# shebang 统一重写：bin/ 下所有 console script 的构建机绝对路径 → env 形式
+# （make install 产物指向构建路径，跨设备失效；env python3 由 distro 的
+#   linkbin/python3 + shell_rc PATH 保障解析）
+for f in "$WORK/$DIRNAME"/bin/*; do
+    [ -f "$f" ] || continue
+    head -c2 "$f" | grep -q '#!' || continue
+    if head -1 "$f" | grep -q 'python'; then
+        sed -i '1s|^#!.*|#!/usr/bin/env python3|' "$f"
+    fi
+done
 
 echo "[2/4] tar.gz..."
 mkdir -p "$OUT"
